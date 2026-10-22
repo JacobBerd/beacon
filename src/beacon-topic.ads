@@ -5,8 +5,9 @@
 --  other when they share that type. Mixing two instantiations is a
 --  compile error, not a runtime surprise.
 --
---  Status : DRAFT v0.1, Sprint 2 week 1 (Person 1)
---  Scope  : in-process, one publisher, one subscriber, no registry yet.
+--  Status : Sprint 2–3 (in-process, no registry)
+--  Delivery: at-most-once. Late Attach keeps the channel backlog;
+--  Receive drains remaining FIFO messages (not a per-subscriber copy).
 --
 --  Example:
 --
@@ -29,8 +30,6 @@
 --  Sub_From_Temp.Attach (Pressure_Chan'Access) will not compile, since
 --  Temp_Topic.Subscriber and Pressure_Topic.Channel are unrelated types.
 --
---  Open questions (see bottom of file) must be settled before week 2.
-
 generic
    type Message_Type is private;
    --  Any definite, non-limited type: records, enums, numbers, and so on.
@@ -68,7 +67,7 @@ package Beacon.Topic is
 
    Queue_Full : exception;
    --  Raised by Publish when the channel already holds Capacity messages.
-   --  Placeholder behaviour until the team picks delivery semantics.
+   --  Interim back-pressure: return error (see docs/delivery-guarantee.md).
 
    ---------------------------------------------------------------------
    --  Publisher lifecycle and use
@@ -93,6 +92,8 @@ package Beacon.Topic is
 
    procedure Attach (S : in out Subscriber; C : not null access Channel)
      with Post => Is_Attached (S);
+   --  Does not clear the channel queue. A late join may Receive any
+   --  messages still pending (channel backlog).
 
    procedure Detach (S : in out Subscriber)
      with Post => not Is_Attached (S);
