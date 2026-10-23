@@ -5,9 +5,10 @@
 --  other when they share that type. Mixing two instantiations is a
 --  compile error, not a runtime surprise.
 --
---  Status : Sprint 2–3 (in-process, no registry)
---  Delivery: at-most-once. Late Attach keeps the channel backlog;
---  Receive drains remaining FIFO messages (not a per-subscriber copy).
+--  Status : Sprint 4 Week 1 (per-subscriber queues, Overflow_Policy)
+--  Delivery: at-most-once. Fan-out: each attached subscriber gets a copy.
+--  Late join with zero subscribers: holding queue transfers into the first
+--  Attach (docs/decisions.md). Block may head-of-line block the publisher.
 --
 --  Example:
 --
@@ -26,16 +27,18 @@
 --     Pub.Publish ((Celsius => 21.5));
 --     Sub.Receive (Msg, Got_One);
 --
---  If Person 2 creates a second instantiation, say Pressure_Topic, then
---  Sub_From_Temp.Attach (Pressure_Chan'Access) will not compile, since
---  Temp_Topic.Subscriber and Pressure_Topic.Channel are unrelated types.
---
 generic
    type Message_Type is private;
    --  Any definite, non-limited type: records, enums, numbers, and so on.
 
    Capacity : Positive := 16;
-   --  How many unread messages a channel holds before Publish fails.
+   --  Bound on unread messages per subscriber queue (and holding).
+
+   Max_Subscribers : Positive := 8;
+   --  Upper bound on concurrent subscriber Attach.
+
+   Policy : Overflow_Policy := Reject;
+   --  How Publish behaves when a subscriber queue is full.
 
 package Beacon.Topic is
 
@@ -54,6 +57,19 @@ package Beacon.Topic is
    type Subscriber is tagged limited private;
    --  Reads messages out of one channel.
 
+   type Subscriber_Stats is record
+      Delivered  : Natural := 0;
+      Received   : Natural := 0;
+      Dropped    : Natural := 0;
+      High_Water : Natural := 0;
+   end record;
+
+   type Channel_Stats is record
+      Published    : Natural  := 0;
+      Rejected     : Natural  := 0;
+      Blocked_Time : Duration := 0.0;
+   end record;
+
    ---------------------------------------------------------------------
    --  Errors
    ---------------------------------------------------------------------
@@ -66,8 +82,8 @@ package Beacon.Topic is
    --  Call Detach first.
 
    Queue_Full : exception;
-   --  Raised by Publish when the channel already holds Capacity messages.
-   --  Interim back-pressure: return error (see docs/delivery-guarantee.md).
+   --  Raised by Publish when Policy is Reject and a queue is full, or
+   --  when the holding queue is full with no subscribers.
 
    ---------------------------------------------------------------------
    --  Publisher lifecycle and use
@@ -83,7 +99,8 @@ package Beacon.Topic is
    function Is_Attached (P : Publisher) return Boolean;
 
    procedure Publish (P : in out Publisher; Msg : Message_Type);
-   --  Places a copy of Msg on the channel.
+   --  Copies Msg to every attached subscriber queue (Policy applies).
+   --  With no subscribers, stores on the channel holding queue.
    --  Raises Not_Attached or Queue_Full.
 
    ---------------------------------------------------------------------
@@ -92,12 +109,13 @@ package Beacon.Topic is
 
    procedure Attach (S : in out Subscriber; C : not null access Channel)
      with Post => Is_Attached (S);
-   --  Does not clear the channel queue. A late join may Receive any
-   --  messages still pending (channel backlog).
+   --  Allocates a personal queue. If the holding backlog is non-empty,
+   --  it is moved into this queue (first joiner). Raises
+   --  Constraint_Error when Max_Subscribers are already attached.
 
    procedure Detach (S : in out Subscriber)
      with Post => not Is_Attached (S);
-   --  Safe to call on a subscriber that is not attached.
+   --  Closes the personal queue and frees the slot. Safe if detached.
 
    function Is_Attached (S : Subscriber) return Boolean;
 
@@ -105,33 +123,76 @@ package Beacon.Topic is
      (S       : in out Subscriber;
       Msg     : out Message_Type;
       Success : out Boolean);
-   --  Takes the oldest waiting message, if there is one.
-   --  Does not block. Success is False when the channel is empty, and
-   --  Msg should be ignored in that case. Raises Not_Attached.
+   --  Takes the oldest waiting message from this subscriber's queue.
+   --  Does not block. Success is False when empty. Raises Not_Attached.
 
    function Pending (C : Channel) return Natural;
-   --  Number of unread messages. Mostly for tests and debugging.
+   --  Holding length plus unread counts on all active subscriber queues.
+
+   function Stats (Chan : Channel) return Channel_Stats;
+
+   function Stats (S : Subscriber) return Subscriber_Stats;
+   --  Zeros if S is not attached.
 
 private
 
-   subtype Slot_Index is Positive range 1 .. Capacity;
-   type Message_Array is array (Slot_Index) of Message_Type;
+   subtype Buf_Index is Positive range 1 .. Capacity;
+   type Message_Array is array (Buf_Index) of Message_Type;
 
-   --  Ring buffer wrapped in a protected type, so a publisher and a
-   --  subscriber running in different tasks can share it safely.
-   protected type Message_Queue is
-      procedure Put (Msg : Message_Type; Ok : out Boolean);
+   subtype Slot_Id is Positive range 1 .. Max_Subscribers;
+   type Slot_Flags is array (Slot_Id) of Boolean;
+
+   protected type Bounded_Queue is
+      entry Put_Wait (Msg : Message_Type);
+      procedure Put_Drop_Oldest (Msg : Message_Type);
+      procedure Put_Drop_Newest
+        (Msg : Message_Type; Accepted : out Boolean);
+      procedure Put_Reject
+        (Msg : Message_Type; Accepted : out Boolean);
       procedure Get (Msg : out Message_Type; Ok : out Boolean);
-      function Count return Natural;
+      procedure Close;
+      procedure Reset;
+      function Length return Natural;
+      function Get_Stats return Subscriber_Stats;
    private
-      Items : Message_Array;
-      Head  : Slot_Index := Slot_Index'First;
-      Tail  : Slot_Index := Slot_Index'First;
-      Size  : Natural    := 0;
-   end Message_Queue;
+      Items      : Message_Array;
+      Head       : Buf_Index := Buf_Index'First;
+      Size       : Natural   := 0;
+      Closed     : Boolean   := False;
+      Delivered  : Natural   := 0;
+      Received   : Natural   := 0;
+      Dropped    : Natural   := 0;
+      High_Water : Natural   := 0;
+   end Bounded_Queue;
+
+   type Queue_Array is array (Slot_Id) of Bounded_Queue;
+
+   protected type Registry is
+      procedure Register (Idx : out Natural; Ok : out Boolean);
+      procedure Unregister (Idx : Slot_Id);
+      function Subscriber_Count return Natural;
+      function Is_Active (Idx : Slot_Id) return Boolean;
+      procedure Snapshot
+        (Active : out Slot_Flags; Count : out Natural);
+   private
+      Used  : Slot_Flags := (others => False);
+      Alive : Natural    := 0;
+   end Registry;
+
+   protected type Channel_Counters is
+      procedure Note_Published;
+      procedure Note_Rejected;
+      procedure Add_Blocked (D : Duration);
+      function Get return Channel_Stats;
+   private
+      Data : Channel_Stats;
+   end Channel_Counters;
 
    type Channel is limited record
-      Queue : Message_Queue;
+      Holding : Bounded_Queue;
+      Slots   : Queue_Array;
+      Reg     : Registry;
+      Counts  : Channel_Counters;
    end record;
 
    type Channel_Ref is access all Channel;
@@ -142,6 +203,7 @@ private
 
    type Subscriber is tagged limited record
       Source : Channel_Ref := null;
+      Slot   : Natural     := 0;
    end record;
 
 end Beacon.Topic;

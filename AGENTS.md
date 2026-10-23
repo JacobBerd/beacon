@@ -109,33 +109,27 @@ Full detail: Project Context `notes.md` and `internal/sprint-2-3-gap-report.md` 
 
 | Area | Status |
 |------|--------|
-| Generic `Beacon.Topic` + protected queue | **Present** (`src/beacon-topic.ads` / `.adb`) |
-| Attach / Detach | **Present** (late-join behavior still TBD) |
-| `tests/` crate, Temperature/Pressure tests | **Present** |
+| Generic `Beacon.Topic` + protected queue | **Present** (per-subscriber queues) |
+| Attach / Detach | **Present** (late-join = holding backlog) |
+| `tests/` crate, Temperature/Pressure tests | **Present** (split suites + Test_Support) |
 | `tests/should_fail/` mismatch | **Present** |
 | `docs/registry-options.md` | **Present** (registry deferred) |
 | Delivery guarantee + tests + `docs/delivery-guarantee.md` | **Present** (at-most-once) |
-| Lifecycle tests (join/leave/late-join) | **Present** (late-join = backlog) |
-| Sprint 4 Day-2 (back-pressure doc, benchmark, fan-out draft) | **Not started** — next after 2+3 |
+| Lifecycle / fan-out / slow-consumer / stats tests | **Present** |
+| Sprint 4 Week 1 body + `bench/` CSV sweep | **Present** |
 
-**Do next:** Sprint 4 Week 1 Day 2 (back-pressure doc, benchmark, fan-out draft).
+**Do next:** Sprint 4 Week 2 — controlled auto-detach, disconnect tests, `docs/back-pressure.md`, plots / 5-run medians, should_fail showcase.
 
-### Target for now: Sprint 4, Week 1, Day 2
+### Target for now: Sprint 4, Week 2
 
-By this point the code should have:
-- Everything from Sprints 2 and 3 building and passing
-- A back-pressure policy chosen and written in `docs/back-pressure.md` with its trade-off
-- An updated `beacon-topic.ads` showing the bounded queue and the policy (spec only; the body comes next)
-- A first benchmark program running against the pre-policy code, counting messages sent, received, and dropped, and how long the producer waits
-- A first draft of the fan-out test: one publisher, several subscribers, each subscriber gets every message
-- The slow-consumer test is NOT expected yet
+Week 1 is wrapped: per-subscriber queues, four policies, live Stats, reorganized tests (fan-out + slow-consumer ×4 + stats), and `bench/results/results.csv` (16 rows).
 
 ## Team decisions
 
 - Registry option: **deferred** (document A/B/C in `docs/registry-options.md`; mismatch via dual instantiations + `tests/should_fail/`)
 - Delivery guarantee: **at-most-once** (see `docs/delivery-guarantee.md`)
-- What a late subscriber sees: **backlog** (unread messages still in the shared channel queue)
-- Back-pressure policy: **return error** (`Queue_Full`) until Sprint 4 revisits it
+- What a late subscriber sees: **holding backlog** transferred to the first Attach (see `docs/decisions.md`)
+- Back-pressure policy: **generic `Overflow_Policy`** (`Block` / `Drop_Oldest` / `Drop_Newest` / `Reject`), default **`Reject`** (`Queue_Full`)
 
 If a new decision comes up that is not listed here, ask before writing code that depends on it.
 
