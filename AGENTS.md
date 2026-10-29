@@ -4,6 +4,14 @@
 
 Beacon is a publish-subscribe message broker written in Ada, built by a team of three for a semester project. A topic is a generic package instantiated on a message type. If a publisher and a subscriber disagree about the message type, the program must fail to build (or fail cleanly at topic registration) instead of failing at runtime. That compile-time type safety is the point of the whole project and is never traded away.
 
+The thesis is not only “generics reject a mismatch.” Queues, late-join
+holding buffers, and disconnect cleanup must keep `Message_Type` end to
+end (**no type erasure** to bytes/opaque storage, no unchecked untyped
+paths). Prefer in-process Ada tasks over cross-process transport so the
+compiler can still see both sides. A stringly-typed foil that fails at
+runtime, contrasted with Beacon’s refuse-to-build, belongs in the final
+evidence pack (`docs/final-product.md`).
+
 Everything else is ordinary broker work: a delivery guarantee, subscriber lifecycle, back-pressure, and a test suite that proves the behavior.
 
 ## Definition of done (semester)

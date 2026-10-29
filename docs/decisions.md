@@ -73,3 +73,27 @@ still holds per subscriber.
 `Queue_Full` mid-fan-out.
 
 **Decided by:** Jacob (Week 1 body)
+
+## 2026-10-29: Thesis weight — no erasure, in-process, foil demo
+
+**Decision:** The final product must defend compile-time typing through
+real broker paths, not only through the generic API surface.
+
+1. Bounded queues and the late-join holding buffer store `Message_Type`
+   only — no byte/opaque erasure.
+2. Disconnect and cleanup must not introduce unchecked untyped storage.
+3. Stay in-process (Ada tasks) for the core thesis; network remains
+   stretch and weakens the compile-time story.
+4. Ship a small stringly-typed foil that fails the same mismatch at
+   runtime, side by side with Beacon’s build failure + `should_fail`.
+
+**Options considered:** Rely on generics alone; push early to TCP with
+runtime fingerprints; erase types inside queues for “simpler” storage.
+
+**Why:** A reviewer can dismiss “just Ada generics.” Typed internals plus
+a runtime foil make the thesis watchable and hard to shrug off.
+
+**Trade-off accepted:** Less time for network stretch; more time on
+queues, lifecycle, foil, and design-doc proof.
+
+**Decided by:** Jacob (thesis review note)

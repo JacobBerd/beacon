@@ -322,9 +322,9 @@ A small runnable program in `demo/` that tells the story in about two minutes:
 - Prints a live line per second with the stats for each topic.
 - Halfway through, the logger disconnects and the demo shows the other subscribers continue.
 
-Pair it with a one-command demo of the type-safety showcase (5.5) so the presentation opens with "watch this fail to compile."
+Pair it with a one-command demo of the type-safety showcase (5.5) so the presentation opens with "watch this fail to compile." Also include a **stringly-typed foil** (same mismatch failing at runtime) beside Beacon’s refuse-to-build — see `docs/final-product.md` thesis section. Publishers/subscribers in the demo stay **Ada tasks in one process**.
 
-**Done when:** `alr run` in `demo/` runs start to finish with no input and the output matches the script in `docs/demo-script.md`.
+**Done when:** `alr run` in `demo/` runs start to finish with no input and the output matches the script in `docs/demo-script.md`; the foil contrast is documented in the demo script or design doc.
 
 ### 6.3 Hardening
 
@@ -345,14 +345,15 @@ Pair it with a one-command demo of the type-safety showcase (5.5) so the present
 `docs/design.md`, the final writeup. Sections:
 
 1. The problem, in one paragraph (reuse the charter's problem statement)
-2. How compile-time typed topics work, with the generic spec and the should-fail examples
-3. The registry decision and why
-4. The delivery guarantee, its trade-off, and the test that proves it
-5. Subscriber lifecycle, including automatic detach
-6. Back-pressure: the four policies, the trade-offs, and the benchmark charts
-7. Test suite: each scenario and its one-sentence definition of correct
-8. What we didn't build and why (from the charter's scope section)
-9. Honest results: what works, what's partial, what we'd do next
+2. How compile-time typed topics work, with the generic spec, should-fail examples, and the stringly-typed foil contrast
+3. **No type erasure:** queues, holding backlog, and disconnect cleanup stay typed (with code pointers)
+4. The registry decision and why
+5. The delivery guarantee, its trade-off, and the test that proves it
+6. Subscriber lifecycle, including automatic detach
+7. Back-pressure: the four policies, the trade-offs, and the benchmark charts
+8. Test suite: each scenario and its one-sentence definition of correct
+9. What we didn't build and why (from the charter's scope section); network stretch vs thesis
+10. Honest results: what works, what's partial, what we'd do next
 
 **Done when:** every section exists, every claim links to a test, result, or file, and a teammate who didn't write a section can follow it.
 
@@ -490,6 +491,8 @@ Sprints have two weeks. The days below match the team's standup days, with work 
 
 - [ ] `alr build` clean in root, `tests/`, `bench/`, `demo/`
 - [ ] Type-safety showcase script passes (every case fails to compile for the right reason)
+- [ ] Stringly-typed foil contrast documented (runtime fail vs Beacon refuse-to-build)
+- [ ] Design doc states no type erasure in queues / holding / disconnect paths (with code pointers)
 - [ ] Delivery-guarantee test passes on 20 runs in a row
 - [ ] Join, leave, late-join, and automatic detach tested
 - [ ] Fan-out test passes
