@@ -1,9 +1,8 @@
 # Beacon benchmark
 
 Sweeps all four `Overflow_Policy` values across capacities
-16, 64, 256, and 1024. Each configuration runs for **3.0 seconds**
-(Week 1 default; shorter than the plan’s 10s so a full sweep finishes
-quickly).
+16, 64, 256, and 1024. Each configuration runs for **3.0 seconds**,
+**5 times** (80 data rows). See `docs/benchmark.md`.
 
 ## Run
 

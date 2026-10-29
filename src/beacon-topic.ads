@@ -5,10 +5,12 @@
 --  other when they share that type. Mixing two instantiations is a
 --  compile error, not a runtime surprise.
 --
---  Status : Sprint 4 Week 1 (per-subscriber queues, Overflow_Policy)
+--  Status : Sprint 4 Week 2 (per-subscriber queues, auto-detach)
 --  Delivery: at-most-once. Fan-out: each attached subscriber gets a copy.
 --  Late join with zero subscribers: holding queue transfers into the first
 --  Attach (docs/decisions.md). Block may head-of-line block the publisher.
+--  Subscriber is limited controlled: leaving scope calls Detach (no type
+--  erasure; unread messages count as Dropped).
 --
 --  Example:
 --
@@ -27,6 +29,8 @@
 --     Pub.Publish ((Celsius => 21.5));
 --     Sub.Receive (Msg, Got_One);
 --
+with Ada.Finalization;
+
 generic
    type Message_Type is private;
    --  Any definite, non-limited type: records, enums, numbers, and so on.
@@ -54,8 +58,9 @@ package Beacon.Topic is
    type Publisher is tagged limited private;
    --  Sends messages into one channel.
 
-   type Subscriber is tagged limited private;
-   --  Reads messages out of one channel.
+   type Subscriber is new Ada.Finalization.Limited_Controlled with private;
+   --  Reads messages out of one channel. Finalize calls Detach when the
+   --  object leaves scope (or a containing task ends).
 
    type Subscriber_Stats is record
       Delivered  : Natural := 0;
@@ -201,9 +206,11 @@ private
       Target : Channel_Ref := null;
    end record;
 
-   type Subscriber is tagged limited record
+   type Subscriber is new Ada.Finalization.Limited_Controlled with record
       Source : Channel_Ref := null;
       Slot   : Natural     := 0;
    end record;
+
+   overriding procedure Finalize (S : in out Subscriber);
 
 end Beacon.Topic;

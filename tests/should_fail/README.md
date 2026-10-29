@@ -1,19 +1,21 @@
-# should_fail — type mismatch must not compile
+# should_fail — type mismatches must not compile
 
-`mismatch.adb` attaches a `Pressure` subscriber to a `Temperature`
-channel. Those types come from different `Beacon.Topic` instantiations,
-so GNAT must reject the program.
+Each `0N_*.adb` case mixes incompatible Beacon topic types. They are
+**not** part of the normal `tests` Alire build.
 
-This directory is **not** part of the normal `tests` Alire build
-(`tests.gpr` does not list it).
+## Check all cases
 
-## How to verify
-
-From the `tests/` directory, after `alr build` has configured beacon:
+From `tests/should_fail/`:
 
 ```text
-alr exec -- gprbuild -P should_fail/should_fail.gpr
+powershell -File check_should_fail.ps1
 ```
 
-Expect a compile error about incompatible access / channel types.
-A successful link would mean the mismatch test is broken.
+or:
+
+```text
+./check_should_fail.sh
+```
+
+Each case must fail to compile **and** the compiler output must contain
+the substring listed in `expected_errors.txt`.

@@ -97,3 +97,37 @@ a runtime foil make the thesis watchable and hard to shrug off.
 queues, lifecycle, foil, and design-doc proof.
 
 **Decided by:** Jacob (thesis review note)
+
+## 2026-10-29: Sprint 4 Week 2 Day 1 verified
+
+**Decision:** Week 2 Day 1 Done-when lines are satisfied; move to the
+rest of Week 2.
+
+**Evidence:**
+- Jacob: `alr build` clean; live Stats; Sprint 2–3 covered by suite
+- Rajunior: `alr run` in `tests/` → All tests passed (fan-out,
+  slow-consumer ×4, stats included); `should_fail` is a type mismatch
+- Carlos: `bench/results/results.csv` has header + 16 data rows
+
+**Next:** controlled auto-detach, disconnect tests, 20-run loop,
+`docs/back-pressure.md`, 5-run medians / plots / `docs/benchmark.md`,
+type-safety showcase (5.5).
+
+**Decided by:** team (Day 1 verify session)
+
+## 2026-10-29: Sprint 4 Week 2 remainder complete
+
+**Decision:** Week 2 Day 2 / remainder items are implemented and verified.
+
+**Evidence:**
+- `Subscriber` is `Limited_Controlled`; `Finalize` → `Detach`
+- Disconnect + auto-detach tests green; `run_repeat.ps1` 20/20
+- `docs/back-pressure.md`, `docs/benchmark.md`
+- Bench CSV 80 data rows (5×16); plots in `bench/results/`
+- `should_fail` checker passes all five cases
+- `.github/workflows/ci.yml` added
+
+**Detach note:** kept safe if already detached (does not raise
+`Not_Attached`), matching existing tests.
+
+**Decided by:** team (Week 2 Day 2 session)

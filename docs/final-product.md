@@ -93,11 +93,9 @@ say so honestly in `docs/design.md`.
 
 ## Status note (not a living dashboard)
 
-Sprint 4 Week 1 delivered the per-subscriber queues, four policies, live
-Stats, reorganized tests (including fan-out and slow-consumer), and a
-first full bench CSV sweep. Sprint 4 Week 2 and Sprint 5 close the
-remaining gaps: auto-detach, disconnect tests, back-pressure and
-benchmark write-ups with plots, richer should_fail, CI, demo, and the
-design document.
+Sprint 4 is complete for the plan’s Week 2 Done-when lines: auto-detach,
+disconnect tests, 20-run loop, back-pressure and benchmark docs/plots,
+expanded should_fail + CI. Sprint 5 still owns the demo program,
+`docs/design.md`, hardening, and the stringly-typed foil contrast.
 
 For what to build next and Done-when criteria, use `BEACON_PLAN.md`.

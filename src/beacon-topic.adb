@@ -363,6 +363,11 @@ package body Beacon.Topic is
       S.Slot := 0;
    end Detach;
 
+   overriding procedure Finalize (S : in out Subscriber) is
+   begin
+      Detach (S);
+   end Finalize;
+
    function Is_Attached (S : Subscriber) return Boolean is
    begin
       return S.Source /= null and then S.Slot /= 0;

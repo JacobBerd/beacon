@@ -5,11 +5,12 @@ with Beacon.Topic;
 
 procedure Bench is
 
-   --  Week 1 sweep: one run per policy x capacity.
-   --  Duration is 3.0s (shorter than plan default 10s).
+   --  Week 2: 5 runs per policy x capacity (3.0s each).
+   --  Duration shorter than plan default 10s so a full sweep finishes.
 
    Run_Seconds    : constant Duration := 3.0;
    Consumer_Delay : constant Duration := 0.001;
+   Runs_Per_Config : constant Positive := 5;
 
    type Sample is record
       N : Integer;
@@ -244,25 +245,31 @@ begin
      (CSV, Ada.Text_IO.Out_File, "results/results.csv");
    Write_Header;
 
-   Run_Block_16;
-   Run_Block_64;
-   Run_Block_256;
-   Run_Block_1024;
+   for Run in 1 .. Runs_Per_Config loop
+      Ada.Text_IO.Put_Line
+        ("=== sweep run" & Positive'Image (Run)
+         & " /" & Positive'Image (Runs_Per_Config) & " ===");
 
-   Run_Drop_Old_16;
-   Run_Drop_Old_64;
-   Run_Drop_Old_256;
-   Run_Drop_Old_1024;
+      Run_Block_16;
+      Run_Block_64;
+      Run_Block_256;
+      Run_Block_1024;
 
-   Run_Drop_New_16;
-   Run_Drop_New_64;
-   Run_Drop_New_256;
-   Run_Drop_New_1024;
+      Run_Drop_Old_16;
+      Run_Drop_Old_64;
+      Run_Drop_Old_256;
+      Run_Drop_Old_1024;
 
-   Run_Reject_16;
-   Run_Reject_64;
-   Run_Reject_256;
-   Run_Reject_1024;
+      Run_Drop_New_16;
+      Run_Drop_New_64;
+      Run_Drop_New_256;
+      Run_Drop_New_1024;
+
+      Run_Reject_16;
+      Run_Reject_64;
+      Run_Reject_256;
+      Run_Reject_1024;
+   end loop;
 
    Ada.Text_IO.Close (CSV);
    Ada.Text_IO.Put_Line ("Wrote results/results.csv");

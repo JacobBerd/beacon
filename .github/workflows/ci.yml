@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Alire
+        uses: alire-project/setup-alire@v2
+
+      - name: Build library
+        run: alr --non-interactive build
+
+      - name: Build and run tests
+        working-directory: tests
+        run: alr --non-interactive run
+
+      - name: should_fail checker
+        working-directory: tests/should_fail
+        run: bash check_should_fail.sh

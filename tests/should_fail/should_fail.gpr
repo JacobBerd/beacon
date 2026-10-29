@@ -1,13 +1,15 @@
---  Standalone project for the mismatch compile-fail check.
---  Not referenced by tests.gpr, so normal alr build stays green.
+--  Standalone project for one should_fail main at a time.
+--  Not referenced by tests.gpr.
 with "../../beacon.gpr";
 
 project Should_Fail is
+   SF_Main := external ("SF_MAIN", "subscriber_wrong_type");
+
    for Source_Dirs use (".");
    for Object_Dir use "obj";
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("mismatch.adb");
+   for Main use (SF_Main & ".adb");
 
    package Compiler is
       for Default_Switches ("Ada") use ("-gnatwa", "-gnatyg");

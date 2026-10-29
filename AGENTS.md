@@ -125,12 +125,14 @@ Full detail: Project Context `notes.md` and `internal/sprint-2-3-gap-report.md` 
 | Delivery guarantee + tests + `docs/delivery-guarantee.md` | **Present** (at-most-once) |
 | Lifecycle / fan-out / slow-consumer / stats tests | **Present** |
 | Sprint 4 Week 1 body + `bench/` CSV sweep | **Present** |
+| Sprint 4 Week 2 Day 1 verify | **Done** |
+| Sprint 4 Week 2 remainder | **Done**: auto-detach, disconnect, 20-run, back-pressure.md, 5× bench + plots, should_fail suite, CI |
 
-**Do next:** Sprint 4 Week 2 — controlled auto-detach, disconnect tests, `docs/back-pressure.md`, plots / 5-run medians, should_fail showcase.
+**Do next:** Sprint 5 — demo program, design.md, hardening; stringly-typed foil; optional stretch.
 
-### Target for now: Sprint 4, Week 2
+### Target for now: Sprint 5
 
-Week 1 is wrapped: per-subscriber queues, four policies, live Stats, reorganized tests (fan-out + slow-consumer ×4 + stats), and `bench/results/results.csv` (16 rows).
+Sprint 4 complete for the Week 2 Done-when lines (suite + docs + charts + CI workflow).
 
 ## Team decisions
 

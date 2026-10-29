@@ -1,0 +1,5 @@
+subscriber_wrong_type.adb|expected an access type
+publish_wrong_type.adb|expected type
+lookalike_records.adb|expected an access type
+derived_type.adb|expected an access type
+receive_into_wrong_var.adb|expected type

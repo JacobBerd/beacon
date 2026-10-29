@@ -1,4 +1,6 @@
+with Test_Auto_Detach;
 with Test_Delivery;
+with Test_Disconnect;
 with Test_Fan_Out;
 with Test_Lifecycle;
 with Test_Slow_Consumer;
@@ -14,5 +16,7 @@ begin
    Test_Fan_Out;
    Test_Slow_Consumer;
    Test_Stats;
+   Test_Auto_Detach;
+   Test_Disconnect;
    Test_Support.Summary;
 end Tests;
