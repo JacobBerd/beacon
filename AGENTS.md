@@ -44,20 +44,28 @@ Out of scope unless Sprint 5 has room: network transport, persistence, dead-lett
 beacon/
   alire.toml
   beacon.gpr
+  README.md                 -- clean-checkout commands
   src/
-    beacon.ads
+    beacon.ads              -- Overflow_Policy
     beacon-topic.ads        -- generic spec
     beacon-topic.adb        -- generic body
-    beacon-registry.ads/adb -- only if the registry option needs it
+    beacon-ring.ads/adb     -- SPARK ring buffer behind each queue
   tests/                    -- separate Alire crate
     alire.toml              -- uses: alr with beacon --use=..
     src/tests.adb
-  tests/should_fail/        -- mismatch test, must NOT compile, kept out of the normal build
+  tests/should_fail/        -- mismatch cases, must NOT compile, kept out of the normal build
+  demo/                     -- demo + stringly-typed foil (bin/foil)
+  bench/                    -- benchmark, results, plot.py
+  prove/                    -- gnatprove crate for Beacon.Ring
   docs/
+    design.md
+    decisions.md
     registry-options.md
     delivery-guarantee.md
     back-pressure.md
     benchmark.md
+    demo-script.md
+    final-product.md
 ```
 
 ## Core API shape (Beacon.Topic)
@@ -108,8 +116,8 @@ Notes:
 - **Sprint 1:** Two Ada tasks pass a typed message through a rendezvous (warm-up, non-generic). Done.
 - **Sprint 2:** Generic `Beacon.Topic`, two instantiations (`Temperature`, `Pressure`) that send and receive correctly in `tests/src/tests.adb`, mismatch test in `tests/should_fail/`, registry decision in `docs/registry-options.md`.
 - **Sprint 3:** Delivery guarantee implemented and tested, subscriber join/leave/late-join, lifecycle case in tests, `docs/delivery-guarantee.md`.
-- **Sprint 4 (current):** Bounded queues, back-pressure policy, benchmark with real numbers, fan-out and slow-consumer tests passing, disconnection test if there's room.
-- **Sprint 5:** Bug fixes, design writeup, one stretch item only if earlier sprints landed on time.
+- **Sprint 4:** Bounded queues, back-pressure policy, benchmark with real numbers, fan-out and slow-consumer tests passing, disconnection test if there's room. Done.
+- **Sprint 5 (current):** Bug fixes, design writeup, one stretch item only if earlier sprints landed on time. Full mode with the SPARK ring buffer stretch.
 
 ### Audit status (2026-10-22) — what still needs doing
 
@@ -127,12 +135,13 @@ Full detail: Project Context `notes.md` and `internal/sprint-2-3-gap-report.md` 
 | Sprint 4 Week 1 body + `bench/` CSV sweep | **Present** |
 | Sprint 4 Week 2 Day 1 verify | **Done** |
 | Sprint 4 Week 2 remainder | **Done**: auto-detach, disconnect, 20-run, back-pressure.md, 5× bench + plots, should_fail suite, CI |
+| Sprint 5 (2026-11-13) | **Done**: tightened should_fail needles, SPARK `Beacon.Ring` + `prove/`, invariant asserts + validation-profile run, `demo/` + foil + `docs/demo-script.md`, release bench re-run + medians, CI extended, `docs/design.md`, root `README.md` |
 
-**Do next:** Sprint 5 — demo program, design.md, hardening; stringly-typed foil; optional stretch.
+**Do next:** clean-checkout dry run by a teammate who didn't write the core (see `BEACON_PLAN.md` Section 10), then final demo rehearsal. Features are frozen: bug fixes only.
 
-### Target for now: Sprint 5
+### Target for now: Sprint 5 wrap-up
 
-Sprint 4 complete for the Week 2 Done-when lines (suite + docs + charts + CI workflow).
+Everything in `BEACON_PLAN.md` Section 10 is evidenced except the human dry run by a non-author.
 
 ## Team decisions
 

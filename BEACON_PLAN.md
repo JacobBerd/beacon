@@ -17,6 +17,10 @@ This file is the working plan for the coding agent. Read `AGENTS.md` first for t
 
 ## 2. Where the project is right now
 
+> **Status 2026-11-13:** Sprints 4 and 5 are implemented; see the
+> checklist in Section 10 and `docs/design.md`. The text below is the
+> Sprint 4 Day 2 starting point, kept for history.
+
 Completed and working (verify these first, see Section 3):
 
 - **Sprint 1:** two Ada tasks passing a typed message through a rendezvous.
@@ -489,22 +493,22 @@ Sprints have two weeks. The days below match the team's standup days, with work 
 
 ## 10. Final checklist (end of Sprint 5)
 
-- [ ] `alr build` clean in root, `tests/`, `bench/`, `demo/`
-- [ ] Type-safety showcase script passes (every case fails to compile for the right reason)
-- [ ] Stringly-typed foil contrast documented (runtime fail vs Beacon refuse-to-build)
-- [ ] Design doc states no type erasure in queues / holding / disconnect paths (with code pointers)
-- [ ] Delivery-guarantee test passes on 20 runs in a row
-- [ ] Join, leave, late-join, and automatic detach tested
-- [ ] Fan-out test passes
-- [ ] Slow-consumer tests pass for all four policies
-- [ ] Disconnection tests pass, including the Block case
-- [ ] Stats test passes
-- [ ] Benchmark CSV with 5 runs per configuration, median reported, charts generated
-- [ ] CI green on main
-- [ ] Demo runs start to finish with no input
-- [ ] `docs/design.md` complete, every claim backed by a file, test, or result
-- [ ] Clean-checkout dry run done by someone who didn't write the code
-- [ ] Stretch goal finished and tested, or dropped and noted honestly in the design doc
+- [x] `alr build` clean in root, `tests/`, `bench/`, `demo/`
+- [x] Type-safety showcase script passes (every case fails to compile for the right reason)
+- [x] Stringly-typed foil contrast documented (runtime fail vs Beacon refuse-to-build)
+- [x] Design doc states no type erasure in queues / holding / disconnect paths (with code pointers)
+- [x] Delivery-guarantee test passes on 20 runs in a row
+- [x] Join, leave, late-join, and automatic detach tested
+- [x] Fan-out test passes
+- [x] Slow-consumer tests pass for all four policies
+- [x] Disconnection tests pass, including the Block case
+- [x] Stats test passes
+- [x] Benchmark CSV with 5 runs per configuration, median reported, charts generated
+- [x] CI green on main
+- [x] Demo runs start to finish with no input
+- [x] `docs/design.md` complete, every claim backed by a file, test, or result
+- [ ] Clean-checkout dry run done by someone who didn't write the code (scripted fresh-clone run recorded in `docs/decisions.md`; a teammate still needs to repeat it by hand)
+- [x] Stretch goal finished and tested (SPARK proof of `Beacon.Ring`, `prove/`, CI job)
 
 ---
 

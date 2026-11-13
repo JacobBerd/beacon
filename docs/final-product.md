@@ -93,9 +93,11 @@ say so honestly in `docs/design.md`.
 
 ## Status note (not a living dashboard)
 
-Sprint 4 is complete for the plan’s Week 2 Done-when lines: auto-detach,
-disconnect tests, 20-run loop, back-pressure and benchmark docs/plots,
-expanded should_fail + CI. Sprint 5 still owns the demo program,
-`docs/design.md`, hardening, and the stringly-typed foil contrast.
+As of 2026-11-13 the evidence pack is complete: the demo and foil
+(`demo/`, `docs/demo-script.md`), `docs/design.md`, hardening (invariant
+asserts, validation-profile runs), the release-mode benchmark re-run
+with medians, extended CI, and the SPARK stretch (`Beacon.Ring` proved
+in `prove/`). The remaining step is the clean-checkout dry run by a
+teammate who did not write the core.
 
 For what to build next and Done-when criteria, use `BEACON_PLAN.md`.

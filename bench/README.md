@@ -2,23 +2,24 @@
 
 Sweeps all four `Overflow_Policy` values across capacities
 16, 64, 256, and 1024. Each configuration runs for **3.0 seconds**,
-**5 times** (80 data rows). See `docs/benchmark.md`.
+**5 times** (80 data rows). Method, machine notes, and the median table:
+`docs/benchmark.md`.
 
 ## Run
 
 ```text
 cd bench
-alr run
-```
-
-For a release build:
-
-```text
 alr build --release
-alr run --release
+./bin/bench          (PowerShell: .\bin\bench)
+python plot.py       (needs matplotlib)
 ```
 
-Output: `results/results.csv` (header + 16 data rows).
+Output:
+
+- `results/results.csv` (header + 80 data rows)
+- `results/medians.csv`, `results/medians.md`
+- `results/throughput.png`, `results/dropped.png`,
+  `results/blocked_time.png`
 
 ## Columns
 

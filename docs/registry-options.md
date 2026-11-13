@@ -8,8 +8,8 @@ compile time. That path is enough for Sprint 2.
 A **registry** would be an extra layer: looking up topics by name (or
 similar) at runtime while still refusing type mismatches. The team has
 **deferred** implementing a registry. Mismatch is proven by dual
-instantiations in `tests/` and by `tests/should_fail/mismatch.adb`,
-which must fail to compile.
+instantiations in `tests/` and by the five cases in `tests/should_fail/`,
+which must fail to compile (`check_should_fail.sh` / `.ps1`).
 
 ## Option A — tagged base type with membership check
 
