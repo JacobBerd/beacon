@@ -1,0 +1,20 @@
+name = "demo"
+description = "Beacon demo: typed sensor topics and a stringly-typed foil"
+version = "0.1.0-dev"
+
+authors = ["Jacob Berdeal"]
+maintainers = ["Jacob Berdeal <jmberdeal@comcast.net>"]
+maintainers-logins = ["jacobBerd"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+# `alr run` runs the demo. demo.gpr also builds bin/foil (the
+# stringly-typed foil); run it directly from bin/.
+executables = ["demo"]
+
+[[depends-on]]
+beacon = "*"
+
+[[pins]]
+beacon = { path='..' }
