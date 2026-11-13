@@ -12,6 +12,6 @@ project Should_Fail is
    for Main use (SF_Main & ".adb");
 
    package Compiler is
-      for Default_Switches ("Ada") use ("-gnatwa", "-gnatyg");
+      for Default_Switches ("Ada") use ("-gnatwa", "-gnatyg", "-gnaty-d");
    end Compiler;
 end Should_Fail;

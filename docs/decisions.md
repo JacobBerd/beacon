@@ -131,3 +131,48 @@ type-safety showcase (5.5).
 `Not_Attached`), matching existing tests.
 
 **Decided by:** team (Week 2 Day 2 session)
+
+## 2026-11-13: Sprint 5 full mode, SPARK ring buffer stretch
+
+**Decision:** Sprint 5 runs in full mode. The one stretch item is a
+SPARK proof of the ring buffer behind each subscriber queue
+(`Beacon.Ring`, proved by `gnatprove` in `prove/`).
+
+**Options considered:** Hardening mode only; SPARK ring buffer; typed
+dead-letter channel; TCP transport with a type fingerprint.
+
+**Why:** SPARK strengthens the compile-time thesis (absence of runtime
+errors proved before the program runs). Network transport would need
+runtime fingerprints and weakens the thesis.
+
+**Trade-off accepted:** No dead-letter path or network transport. If
+the proof stalls, keep the runtime asserts and record the stretch as
+dropped in `docs/design.md`.
+
+**Decided by:** team (Sprint 5 Day 1)
+
+## 2026-11-13: Benchmark re-run in release mode
+
+**Decision:** Re-run the full sweep (16 configurations x 5 runs) with a
+release build on one documented machine, after the core freeze.
+
+**Options considered:** Keep the Sprint 4 data with a caveat; re-run
+with a busy-wait consumer.
+
+**Why:** The Sprint 4 numbers had blank machine notes and an unknown
+build profile. The core changes in Sprint 5 (SPARK ring) also mean the
+old numbers no longer describe the shipped code.
+
+**Trade-off accepted:** The 1 ms consumer delay is still subject to the
+OS timer resolution; `docs/benchmark.md` explains the effect instead of
+hiding it.
+
+**Decided by:** team (Sprint 5 Day 1)
+
+## 2026-11-13: Sprint 5 baseline verified
+
+**Evidence (commit `1f822f1`, Windows 11, alr 2.1.1):**
+- `alr build` clean in root, `tests/`, `bench/`
+- `tests/bin/tests` prints "All tests passed.", exit 0
+- `tests/should_fail/check_should_fail.ps1`: 5/5 PASS
+- CI run 40927239415 green on `main`

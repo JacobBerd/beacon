@@ -1,5 +1,9 @@
-subscriber_wrong_type.adb|expected an access type
-publish_wrong_type.adb|expected type
-lookalike_records.adb|expected an access type
-derived_type.adb|expected an access type
-receive_into_wrong_var.adb|expected type
+# case.adb|needle|needle|...
+# Every needle must appear in the compiler output (GNAT 16.1.0).
+# Each case names the offending line and both sides of the mismatch, so
+# an unrelated error (syntax, missing file, style) cannot fake a pass.
+subscriber_wrong_type.adb|subscriber_wrong_type.adb:25:25: error: expected an access type with designated private type "Channel"|instance at line 18|found an access type with designated private type "Channel"|instance at line 15
+publish_wrong_type.adb|publish_wrong_type.adb:24:17: error: expected type "Temperature"|found type "Pressure"
+lookalike_records.adb|lookalike_records.adb:22:24: error: expected an access type with designated private type "Channel"|instance at line 16|found an access type with designated private type "Channel"|instance at line 15
+derived_type.adb|derived_type.adb:16:20: error: expected an access type with designated private type "Channel"|instance at line 10|found an access type with designated private type "Channel"|instance at line 9
+receive_into_wrong_var.adb|receive_into_wrong_var.adb:25:17: error: expected type "Temperature"|found type "Pressure"
