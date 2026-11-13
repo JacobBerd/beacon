@@ -5,12 +5,13 @@
 --  other when they share that type. Mixing two instantiations is a
 --  compile error, not a runtime surprise.
 --
---  Status : Sprint 4 Week 2 (per-subscriber queues, auto-detach)
 --  Delivery: at-most-once. Fan-out: each attached subscriber gets a copy.
 --  Late join with zero subscribers: holding queue transfers into the first
 --  Attach (docs/decisions.md). Block may head-of-line block the publisher.
 --  Subscriber is limited controlled: leaving scope calls Detach (no type
---  erasure; unread messages count as Dropped).
+--  erasure; unread messages count as Dropped). Queue storage is the
+--  SPARK-proved Beacon.Ring.
+--  Design writeup: docs/design.md.
 --
 --  Example:
 --
@@ -30,6 +31,7 @@
 --     Sub.Receive (Msg, Got_One);
 --
 with Ada.Finalization;
+with Beacon.Ring;
 
 generic
    type Message_Type is private;
@@ -96,12 +98,14 @@ package Beacon.Topic is
 
    procedure Attach (P : in out Publisher; C : not null access Channel)
      with Post => Is_Attached (P);
+   --  Connects P to C. Raises Already_Attached if P is connected.
 
    procedure Detach (P : in out Publisher)
      with Post => not Is_Attached (P);
-   --  Safe to call on a publisher that is not attached.
+   --  Safe to call on a publisher that is not attached. Never raises.
 
    function Is_Attached (P : Publisher) return Boolean;
+   --  True while P is connected to a channel. Never raises.
 
    procedure Publish (P : in out Publisher; Msg : Message_Type);
    --  Copies Msg to every attached subscriber queue (Policy applies).
@@ -116,13 +120,17 @@ package Beacon.Topic is
      with Post => Is_Attached (S);
    --  Allocates a personal queue. If the holding backlog is non-empty,
    --  it is moved into this queue (first joiner). Raises
-   --  Constraint_Error when Max_Subscribers are already attached.
+   --  Already_Attached if S is connected, or Constraint_Error when
+   --  Max_Subscribers are already attached.
 
    procedure Detach (S : in out Subscriber)
      with Post => not Is_Attached (S);
-   --  Closes the personal queue and frees the slot. Safe if detached.
+   --  Closes the personal queue (unread messages count as Dropped),
+   --  releases a publisher blocked on it, and frees the slot. Safe if
+   --  detached. Never raises.
 
    function Is_Attached (S : Subscriber) return Boolean;
+   --  True while S holds a queue on a channel. Never raises.
 
    procedure Receive
      (S       : in out Subscriber;
@@ -133,16 +141,20 @@ package Beacon.Topic is
 
    function Pending (C : Channel) return Natural;
    --  Holding length plus unread counts on all active subscriber queues.
+   --  Never raises.
 
    function Stats (Chan : Channel) return Channel_Stats;
+   --  Snapshot of the channel counters. Never raises.
 
    function Stats (S : Subscriber) return Subscriber_Stats;
-   --  Zeros if S is not attached.
+   --  Snapshot of this subscriber's queue counters. Zeros if S is not
+   --  attached. Never raises.
 
 private
 
-   subtype Buf_Index is Positive range 1 .. Capacity;
-   type Message_Array is array (Buf_Index) of Message_Type;
+   package Ring is new Beacon.Ring
+     (Element_Type => Message_Type, Capacity => Capacity);
+   --  Typed storage for each queue: Message_Type values, never bytes.
 
    subtype Slot_Id is Positive range 1 .. Max_Subscribers;
    type Slot_Flags is array (Slot_Id) of Boolean;
@@ -160,14 +172,12 @@ private
       function Length return Natural;
       function Get_Stats return Subscriber_Stats;
    private
-      Items      : Message_Array;
-      Head       : Buf_Index := Buf_Index'First;
-      Size       : Natural   := 0;
-      Closed     : Boolean   := False;
-      Delivered  : Natural   := 0;
-      Received   : Natural   := 0;
-      Dropped    : Natural   := 0;
-      High_Water : Natural   := 0;
+      Buf        : Ring.Buffer;
+      Closed     : Boolean := False;
+      Delivered  : Natural := 0;
+      Received   : Natural := 0;
+      Dropped    : Natural := 0;
+      High_Water : Natural := 0;
    end Bounded_Queue;
 
    type Queue_Array is array (Slot_Id) of Bounded_Queue;

@@ -4,37 +4,36 @@ package body Beacon.Topic is
 
    use type Ada.Real_Time.Time;
 
-   function Next_Buf (I : Buf_Index) return Buf_Index is
-     (if I = Buf_Index'Last then Buf_Index'First else I + 1);
-
    ---------------------------------------------------------------------
    --  Bounded_Queue
    ---------------------------------------------------------------------
 
    protected body Bounded_Queue is
 
+      procedure Check_Invariant is
+      begin
+         pragma Assert (Ring.Length (Buf) <= Capacity);
+         pragma Assert (High_Water <= Capacity);
+         pragma Assert (if Closed then Ring.Is_Empty (Buf));
+      end Check_Invariant;
+
       procedure Note_Enqueue is
       begin
          Delivered := Delivered + 1;
-         if Size > High_Water then
-            High_Water := Size;
+         if Ring.Length (Buf) > High_Water then
+            High_Water := Ring.Length (Buf);
          end if;
+         Check_Invariant;
       end Note_Enqueue;
 
       procedure Enqueue (Msg : Message_Type) is
-         Tail : Buf_Index;
       begin
-         Tail := Head;
-         for Unused in 1 .. Size loop
-            Tail := Next_Buf (Tail);
-         end loop;
-         Items (Tail) := Msg;
-         Size := Size + 1;
+         Ring.Push (Buf, Msg);
          Note_Enqueue;
       end Enqueue;
 
       entry Put_Wait (Msg : Message_Type)
-        when Size < Capacity or else Closed
+        when not Ring.Is_Full (Buf) or else Closed
       is
       begin
          if Closed then
@@ -49,12 +48,15 @@ package body Beacon.Topic is
             Dropped := Dropped + 1;
             return;
          end if;
-         if Size = Capacity then
-            Head := Next_Buf (Head);
-            Size := Size - 1;
-            Dropped := Dropped + 1;
-         end if;
-         Enqueue (Msg);
+         declare
+            Lost : Boolean;
+         begin
+            Ring.Push_Drop_Oldest (Buf, Msg, Lost);
+            if Lost then
+               Dropped := Dropped + 1;
+            end if;
+         end;
+         Note_Enqueue;
       end Put_Drop_Oldest;
 
       procedure Put_Drop_Newest
@@ -66,7 +68,7 @@ package body Beacon.Topic is
             Dropped := Dropped + 1;
             return;
          end if;
-         if Size = Capacity then
+         if Ring.Is_Full (Buf) then
             Accepted := False;
             Dropped := Dropped + 1;
             return;
@@ -79,7 +81,7 @@ package body Beacon.Topic is
         (Msg : Message_Type; Accepted : out Boolean)
       is
       begin
-         if Closed or else Size = Capacity then
+         if Closed or else Ring.Is_Full (Buf) then
             Accepted := False;
             return;
          end if;
@@ -89,31 +91,27 @@ package body Beacon.Topic is
 
       procedure Get (Msg : out Message_Type; Ok : out Boolean) is
       begin
-         if Size = 0 then
+         if Ring.Is_Empty (Buf) then
             Ok := False;
             return;
          end if;
-         Msg := Items (Head);
-         Head := Next_Buf (Head);
-         Size := Size - 1;
+         Ring.Pop (Buf, Msg);
          Received := Received + 1;
          Ok := True;
+         Check_Invariant;
       end Get;
 
       procedure Close is
       begin
-         if Size > 0 then
-            Dropped := Dropped + Size;
-         end if;
-         Size := 0;
-         Head := Buf_Index'First;
+         Dropped := Dropped + Ring.Length (Buf);
+         Ring.Clear (Buf);
          Closed := True;
+         Check_Invariant;
       end Close;
 
       procedure Reset is
       begin
-         Size := 0;
-         Head := Buf_Index'First;
+         Ring.Clear (Buf);
          Closed := False;
          Delivered := 0;
          Received := 0;
@@ -123,7 +121,7 @@ package body Beacon.Topic is
 
       function Length return Natural is
       begin
-         return Size;
+         return Ring.Length (Buf);
       end Length;
 
       function Get_Stats return Subscriber_Stats is

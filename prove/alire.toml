@@ -1,0 +1,17 @@
+name = "prove"
+description = "SPARK proof of the Beacon.Ring buffer"
+version = "0.1.0-dev"
+
+authors = ["Jacob Berdeal"]
+maintainers = ["Jacob Berdeal <jmberdeal@comcast.net>"]
+maintainers-logins = ["jacobBerd"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+[[depends-on]]
+beacon = "*"
+gnatprove = "^16.1.0"
+
+[[pins]]
+beacon = { path='..' }
