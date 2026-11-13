@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+# The should_fail needles match GNAT 16.1.0 error text, so CI pins the
+# same toolchain the team builds with.
+env:
+  TOOLCHAIN: gnat_native=16.1.0 gprbuild=26.0.1
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
@@ -12,6 +17,8 @@ jobs:
 
       - name: Setup Alire
         uses: alire-project/setup-alire@v2
+        with:
+          toolchain: ${{ env.TOOLCHAIN }}
 
       - name: Build library
         run: alr --non-interactive build
@@ -20,6 +27,48 @@ jobs:
         working-directory: tests
         run: alr --non-interactive run
 
+      - name: Repeat suite 20 times
+        working-directory: tests
+        run: bash run_repeat.sh 20
+
+      - name: Tests with assertions and contracts (validation profile)
+        working-directory: tests
+        run: |
+          alr --non-interactive build --profiles '*=validation'
+          ./bin/tests
+
       - name: should_fail checker
         working-directory: tests/should_fail
         run: bash check_should_fail.sh
+
+      - name: Build bench
+        working-directory: bench
+        run: alr --non-interactive build
+
+      - name: Run demo (no input, exits non-zero on lost alarms)
+        working-directory: demo
+        run: alr --non-interactive run
+
+      - name: Run stringly-typed foil (must show both runtime failures)
+        working-directory: demo
+        run: |
+          ./bin/foil | tee foil.txt
+          grep -q "WRONG DATA" foil.txt
+          grep -q "RUNTIME FAILURE" foil.txt
+
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Alire
+        uses: alire-project/setup-alire@v2
+        with:
+          toolchain: ${{ env.TOOLCHAIN }}
+
+      - name: Prove Beacon.Ring with gnatprove
+        working-directory: prove
+        run: |
+          alr --non-interactive update
+          alr --non-interactive exec -- \
+            gnatprove -P prove.gpr --level=2 --checks-as-errors=on
