@@ -18,6 +18,7 @@ jobs:
       - name: Setup Alire
         uses: alire-project/setup-alire@v2
         with:
+          version: "2.1.1"
           toolchain: ${{ env.TOOLCHAIN }}
 
       - name: Build library
@@ -64,6 +65,7 @@ jobs:
       - name: Setup Alire
         uses: alire-project/setup-alire@v2
         with:
+          version: "2.1.1"
           toolchain: ${{ env.TOOLCHAIN }}
 
       - name: Prove Beacon.Ring with gnatprove
