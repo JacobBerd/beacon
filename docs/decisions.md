@@ -176,3 +176,60 @@ hiding it.
 - `tests/bin/tests` prints "All tests passed.", exit 0
 - `tests/should_fail/check_should_fail.ps1`: 5/5 PASS
 - CI run 40927239415 green on `main`
+- `tests/run_repeat.ps1`: 20/20 runs passed
+
+## 2026-11-13: Sprint 5 implementation verified
+
+**Decision:** Sprint 5 work items are done; features are frozen (bug
+fixes only).
+
+**Evidence:**
+- should_fail: needles now name the offending line plus the expected and
+  found types (or both instance lines); duplicate `mismatch.adb` removed.
+  Negative check: replacing one needle with `found type "Humidity"`
+  made `check_should_fail.ps1` report 2 failing cases and exit 1.
+- Core: queue storage moved into SPARK `Beacon.Ring`; `gnatprove`
+  (level 2, `prove/`) proves all 61 checks. The proof caught a static
+  range error in the "next index" expression for `Capacity => 1`, now
+  fixed. `Bounded_Queue` checks its invariants with `pragma Assert`; the
+  suite passes under the validation profile (`-gnata`). Public spec
+  unchanged apart from comments.
+- Demo: `demo/` runs with no input (about 10 s), exits 0 with three
+  PASS lines; `bin/foil` shows wrong data and a `Constraint_Error`.
+- Benchmark: release build, 80 rows, medians in
+  `bench/results/medians.csv` and `docs/benchmark.md`.
+- CI: alr 2.1.1 + GNAT 16.1.0 pinned; jobs build-test (suite, 20-run
+  loop, validation run, should_fail, bench build, demo, foil) and prove.
+  Green on `main`: runs 43488369926 and 43489706598
+  (https://github.com/JacobBerd/beacon/actions/runs/43489706598).
+- Red check: branch `ci-red-check` changed one stats assertion
+  (`CS.Published = 6`); run 43490149368 failed in "Build and run tests"
+  with `FAIL: stats published 5` and exit 1
+  (https://github.com/JacobBerd/beacon/actions/runs/43490149368).
+  Branch deleted afterwards.
+
+**Decided by:** team (Sprint 5 session)
+
+## 2026-11-13: Clean-checkout dry run (scripted)
+
+**What:** fresh `git clone` of `main` at `8f04a4a` into an empty
+temporary folder on Windows 11 (alr 2.1.1, GNAT 16.1.0), then only the
+README commands.
+
+**Results:**
+- `alr build` (root): success
+- `tests/`: `alr run` all passed; `run_repeat.ps1` 20/20; validation
+  profile all passed
+- `check_should_fail.ps1`: 5/5 PASS
+- `demo/`: `alr run` three PASS lines, exit 0; `bin/foil` WRONG DATA +
+  RUNTIME FAILURE, exit 0
+- `bench/`: `alr build --release` success (full sweep not repeated; it
+  is the recorded run above)
+- `prove/`: all 61 checks proved
+- `python bench/plot.py`: regenerated outputs, `git status` clean after
+
+**Still open:** the plan asks for a teammate who did not write the core
+to repeat this by hand from the README (Rajunior or Carlos). Record the
+date, commit, OS, and any doc gaps here when done.
+
+**Decided by:** team (Sprint 5 session)
