@@ -22,10 +22,17 @@ procedure Test_Lifecycle is
       Test_Support.Check (not Pub.Is_Attached, "pub starts detached");
       Test_Support.Check (not Sub.Is_Attached, "sub starts detached");
 
+      Test_Support.Check
+        (Temp_Topic.Subscriber_Count (Chan) = 0,
+         "no subscribers before Attach");
+
       Pub.Attach (Chan'Access);
       Sub.Attach (Chan'Access);
       Test_Support.Check (Pub.Is_Attached, "pub attached after Attach");
       Test_Support.Check (Sub.Is_Attached, "sub attached after Attach");
+      Test_Support.Check
+        (Temp_Topic.Subscriber_Count (Chan) = 1,
+         "one subscriber after Attach");
 
       Saw := False;
       begin
@@ -51,6 +58,9 @@ procedure Test_Lifecycle is
       Sub.Detach;
       Test_Support.Check (not Pub.Is_Attached, "pub detached");
       Test_Support.Check (not Sub.Is_Attached, "sub detached");
+      Test_Support.Check
+        (Temp_Topic.Subscriber_Count (Chan) = 0,
+         "no subscribers after Detach");
 
       Saw := False;
       begin

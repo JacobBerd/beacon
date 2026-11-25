@@ -143,6 +143,10 @@ package Beacon.Topic is
    --  Holding length plus unread counts on all active subscriber queues.
    --  Never raises.
 
+   function Subscriber_Count (C : Channel) return Natural;
+   --  Number of subscribers currently attached to C
+   --  (0 .. Max_Subscribers). Never raises.
+
    function Stats (Chan : Channel) return Channel_Stats;
    --  Snapshot of the channel counters. Never raises.
 
