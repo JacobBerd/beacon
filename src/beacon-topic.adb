@@ -398,6 +398,11 @@ package body Beacon.Topic is
       return Total;
    end Pending;
 
+   function Subscriber_Count (C : Channel) return Natural is
+   begin
+      return C.Reg.Subscriber_Count;
+   end Subscriber_Count;
+
    function Stats (Chan : Channel) return Channel_Stats is
    begin
       return Chan.Counts.Get;
